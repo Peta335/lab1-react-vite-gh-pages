@@ -1,16 +1,13 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import UserTable from './UserTable'
+import { describe, test, expect, beforeEach, vi } from 'vitest'
+import '@testing-library/jest-dom'
 
-declare global {
-  // eslint-disable-next-line no-var
-  var fetch: jest.Mock
-}
-
-global.fetch = jest.fn()
+global.fetch = vi.fn()
 
 describe('UserTable', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
+    vi.clearAllMocks()
   })
 
   test('renders button and does not show table initially', () => {
@@ -30,7 +27,7 @@ describe('UserTable', () => {
       },
     ]
 
-    global.fetch.mockResolvedValue({
+    ;(global.fetch as any).mockResolvedValue({
       ok: true,
       json: async () => mockUsers,
     })
@@ -43,7 +40,7 @@ describe('UserTable', () => {
   })
 
   test('shows error when fetch fails', async () => {
-    global.fetch.mockRejectedValue(new Error('Network error'))
+    ;(global.fetch as any).mockRejectedValue(new Error('Network error'))
 
     render(<UserTable />)
     fireEvent.click(screen.getByText(/загрузить пользователей/i))
